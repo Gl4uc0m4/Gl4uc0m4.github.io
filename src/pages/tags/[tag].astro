@@ -1,0 +1,344 @@
+---
+import Base from '@layouts/Base.astro';
+import CategoryIcon from '@components/icons/CategoryIcon.astro';
+import { getSinglePage } from '@utils/getAllTags';
+import { getTagList, getPostsByTag } from '@utils/tags';
+
+export async function getStaticPaths() {
+  const posts = await getSinglePage('blog');
+  const tags = getTagList(posts); // únicos por slug: no más rutas duplicadas
+
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tagName: tag.name },
+  }));
+}
+
+const { tag } = Astro.params;
+const { tagName } = Astro.props;
+
+const posts = await getSinglePage('blog');
+const filterByTags = getPostsByTag(posts, tag as string);
+---
+
+<Base>
+  <section class="tag-page">
+
+    <!-- CABECERA -->
+    <div class="tag-heading">
+      <div>
+        <span class="tag-kicker">TAXONOMY::QUERY</span>
+        <h1>Tag: {tagName}</h1>
+      </div>
+      <span class="tag-heading__status">[ RESULTS ]</span>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="tag-results">
+
+      <div class="tag-results__header">
+        <span>QUERY::{tagName}</span>
+        <span>MATCHES::{filterByTags.length}</span>
+      </div>
+
+      {
+        filterByTags.length > 0 ? (
+          <ul class="tag-posts">
+            {filterByTags.map((post, index) => (
+              <li class="tag-post">
+                <a href={`/blog/${post.slug ?? post.id}`} class="tag-post__link">
+                  <span class="tag-post__index">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="tag-post__icon" aria-hidden="true">
+                    <CategoryIcon />
+                  </span>
+                  <span class="tag-post__title">{post.data.title}</span>
+                  <span class="tag-post__arrow" aria-hidden="true">&gt;&gt;</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="tag-empty">NO_MATCHES_FOUND_</p>
+        )
+      }
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="tag-footer">
+      <a href="/tags" class="tag-back">&lt;&lt; ALL_TAGS</a>
+      <span>END_OF_QUERY_</span>
+    </div>
+
+  </section>
+</Base>
+
+<style>
+  .tag-page {
+    --ink: #303936;
+    --paper: #ded9cc;
+    --accent: #4f6558;
+    --muted: #5a625d;
+    --line: #8d928b;
+    --row-line: rgb(48 57 54 / 0.16);
+    --hover: rgb(99 119 107 / 0.12);
+    --grid: rgb(48 57 54 / 0.035);
+
+    position: relative;
+    width: min(calc(100% - 2rem), 64rem);
+    margin-inline: auto;
+    padding-bottom: 3rem;
+  }
+
+  :global(.dark) .tag-page {
+    --ink: #d6ddd8;
+    --paper: #151b18;
+    --accent: #7fa08c;
+    --muted: #8a948e;
+    --line: #4e5b53;
+    --row-line: rgb(255 255 255 / 0.08);
+    --hover: rgb(127 160 140 / 0.12);
+    --grid: rgb(255 255 255 / 0.018);
+  }
+
+  /* Grid de fondo */
+  .tag-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Heading */
+  .tag-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .tag-kicker {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .tag-heading h1 {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .tag-heading__status {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    background: rgb(99 119 107 / 0.08);
+  }
+
+  /* Results */
+  .tag-results {
+    overflow: hidden;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  :global(.dark) .tag-results {
+    border-color: var(--line);
+    box-shadow: 4px 4px 0 var(--line);
+  }
+
+  .tag-results__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.75rem;
+    background: rgb(48 57 54 / 0.06);
+    border-bottom: 1px dashed var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tag-posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-post {
+    border-bottom: 1px solid var(--row-line);
+  }
+
+  .tag-post:last-child {
+    border-bottom: 0;
+  }
+
+  .tag-post__link {
+    display: grid;
+    grid-template-columns: 2rem 1.25rem 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 52px;
+    padding: 0.65rem 0.8rem;
+    text-decoration: none;
+    transition:
+      background 0.12s steps(2),
+      padding 0.12s steps(2);
+  }
+
+  .tag-post__link:hover,
+  .tag-post__link:focus-visible {
+    padding-left: 1rem;
+    background: var(--hover);
+  }
+
+  .tag-post__link:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .tag-post__index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .tag-post__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+  }
+
+  .tag-post__icon :global(svg) {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .tag-post__title {
+    min-width: 0;
+    overflow: hidden;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .tag-post__arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    transition: transform 0.12s steps(2);
+  }
+
+  .tag-post__link:hover .tag-post__arrow,
+  .tag-post__link:focus-visible .tag-post__arrow {
+    transform: translateX(3px);
+  }
+
+  .tag-empty {
+    margin: 0;
+    padding: 1.5rem 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  .tag-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .tag-back {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .tag-back:hover {
+    text-decoration: underline;
+  }
+
+  .tag-back:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .tag-page {
+      width: min(calc(100% - 1rem), 64rem);
+    }
+    .tag-heading {
+      align-items: center;
+    }
+    .tag-heading h1 {
+      max-width: 14rem;
+      font-size: 1.05rem;
+    }
+    .tag-results__header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+    }
+    .tag-post__link {
+      grid-template-columns: 1.5rem 1rem 1fr auto;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.6rem;
+    }
+    .tag-post__title {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tag-post__link,
+    .tag-post__arrow {
+      transition: none;
+    }
+  }
+</style>

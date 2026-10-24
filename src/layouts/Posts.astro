@@ -1,0 +1,597 @@
+---
+import { Image } from 'astro:assets';
+import FormattedDate from '@components/FormattedDate.astro';
+import config from '@config/config.json';
+import { slugify } from '@utils/slug';
+
+/*
+ * posts : posts de la página actual.
+ * start : nº de posts de páginas anteriores, para que la numeración
+ *         (IMG::01, ARTICLE::01...) continúe con la paginación.
+ *         Ej.: página 2 con pageSize 9 → start={9}.
+ */
+const { posts, start = 0 } = Astro.props;
+
+type PostType = {
+  id: string;
+  slug: string;
+  body: string;
+  collection: string;
+  data: {
+    title: string;
+    description: string;
+    heroImage: string;
+    pubDate: Date;
+    categories: string[];
+    tags: string[];
+    autors: string[];
+  };
+};
+
+const list: PostType[] = posts?.slice(0, config.site.pageSize) ?? [];
+const num = (index: number) => String(start + index + 1).padStart(2, '0');
+---
+
+<div class="pixel-grid">
+  {
+    list.map((post, index) => (
+      <article class="pixel-card">
+        <div class="pixel-card__edge">
+          <div class="pixel-card__inner">
+
+            <!-- BARRA DE LA IMAGEN -->
+            <div class="pixel-card__bar">
+              <div class="pixel-card__lights" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <span class="pixel-card__bar-title">IMG::{num(index)}</span>
+              <span class="pixel-card__status">SYS</span>
+            </div>
+
+            <!-- IMAGEN -->
+            <figure
+              class:list={['pixel-card__image', { 'pixel-card__image--empty': !post.data.heroImage }]}
+            >
+              {post.data.heroImage ? (
+                <Image
+                  class="pixel-card__img"
+                  src={post.data.heroImage}
+                  alt={post.data.title}
+                  width={960}
+                  height={540}
+                  widths={[480, 720, 960]}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  decoding="async"
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <span class="pixel-card__nosignal">NO_SIGNAL</span>
+              )}
+
+              <span class="pixel-card__corner pixel-card__corner--tl" />
+              <span class="pixel-card__corner pixel-card__corner--tr" />
+              <span class="pixel-card__corner pixel-card__corner--bl" />
+              <span class="pixel-card__corner pixel-card__corner--br" />
+
+              <span class="pixel-card__scanline" />
+
+              <span class="pixel-card__hud pixel-card__hud--left">FRAME::ACTIVE</span>
+              <span class="pixel-card__hud pixel-card__hud--right">0x{num(index)}</span>
+            </figure>
+
+            <!-- META -->
+            <div class="pixel-card__meta">
+              <span class="date-chip">
+                <span class="date-chip__prefix">DATE::</span>
+                <FormattedDate date={post.data.pubDate} />
+              </span>
+
+              {(post.data.categories ?? []).length > 0 && <span class="meta-divider">/</span>}
+
+              {(post.data.categories ?? []).slice(0, 2).map((item) => (
+                <a href={`/categories/${slugify(item)}`} class="card-badge">
+                  {item}
+                </a>
+              ))}
+            </div>
+
+            <!-- CONTENIDO -->
+            <div class="pixel-card__content">
+              <h2 class="card-title">
+                <a href={`/blog/${post.slug}/`} class="card-title__link">
+                  <span class="card-title__arrow" aria-hidden="true">&gt;</span>
+                  <span class="card-title__text">{post.data.title}</span>
+                </a>
+              </h2>
+
+              <p class="card-desc">{post.data.description}</p>
+            </div>
+
+            <!-- PIE -->
+            <div class="pixel-card__footer">
+              <span>ARTICLE::{num(index)}</span>
+              <span class="pixel-card__footer-status">
+                <i />
+                READ
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  /* ================================================================
+     TOKENS
+     Autocontenido: depende de los tokens --px-* de global.css. Claro por defecto, oscuro con .dark.
+     (prefijo --c- para no chocar con los --px-* globales)
+  ================================================================ */
+
+  .pixel-grid {
+    --c-card: #f4f0e6;
+    --c-bar: #e3ddce;
+    --c-media: #080b0e;
+
+    --c-ink: #182027;
+    --c-body: #3f3f46;
+    --c-muted: #5f686f;
+
+    --c-accent: #095c50;       /* teal legible sobre crema */
+    --c-accent-2: #8a3d00;     /* naranja legible sobre crema */
+
+    --c-shadow: rgb(38 52 58 / 0.22);
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem 2rem;
+    width: 100%;
+  }
+
+  :global(.dark) .pixel-grid {
+    --c-card: #0f151a;
+    --c-bar: #151b21;
+
+    --c-ink: #e8edf0;
+    --c-body: #c7d2d9;
+    --c-muted: #9aa4ab;
+
+    --c-accent: rgb(var(--px-cyan));
+    --c-accent-2: rgb(var(--px-orange));
+
+    --c-shadow: rgb(var(--px-cyan) / 0.2);
+  }
+
+
+  /* ================================================================
+     CARD
+     Sombra dura con drop-shadow (clip-path recorta box-shadow).
+     En hover: marco lavanda y sombra morada suave.
+  ================================================================ */
+
+  .pixel-card {
+    min-width: 0;
+    filter: drop-shadow(5px 5px 0 var(--c-shadow));
+    transition:
+      transform 0.12s steps(2),
+      filter 0.12s steps(2);
+  }
+
+  .pixel-card:hover,
+  .pixel-card:focus-within {
+    transform: translate(-3px, -3px);
+    filter: drop-shadow(8px 8px 0 #A96F4C);
+  }
+
+  /* Borde de 3px con esquinas escalonadas */
+  .pixel-card__edge {
+    height: 100%;
+    padding: 3px;
+    background: rgb(var(--px-border));
+    transition: background 0.12s steps(2);
+
+    clip-path: polygon(
+      0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+      calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
+      8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+    );
+  }
+
+  .pixel-card:hover .pixel-card__edge,
+  .pixel-card:focus-within .pixel-card__edge {
+    background: #D9AD8C;
+  }
+
+  .pixel-card__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--c-card);
+    font-family: 'JetBrains Mono', monospace;
+
+    clip-path: polygon(
+      0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0,
+      calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+      100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
+      6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+  }
+
+
+  /* ================================================================
+     BARRA (semáforo + IMG::NN + SYS)
+  ================================================================ */
+
+  .pixel-card__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 32px;
+    padding: 0 0.8rem;
+    background: var(--c-bar);
+    border-bottom: 2px solid rgb(var(--px-border));
+    color: var(--c-accent);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .pixel-card__lights {
+    display: flex;
+    gap: 5px;
+  }
+
+  .pixel-card__lights span {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border: 1px solid #050608;
+  }
+
+  .pixel-card__lights span:nth-child(1) { background: var(--c-accent-2); }
+  .pixel-card__lights span:nth-child(2) { background: rgb(var(--px-yellow)); }
+  .pixel-card__lights span:nth-child(3) { background: rgb(var(--px-cyan)); }
+
+  .pixel-card__bar-title {
+    flex: 1;
+    text-align: center;
+  }
+
+  .pixel-card__status {
+    color: var(--c-muted);
+    font-size: 0.6rem;
+  }
+
+
+  /* ================================================================
+     IMAGEN
+  ================================================================ */
+
+  .pixel-card__image {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    overflow: hidden;
+    background: var(--c-media);
+  }
+
+  .pixel-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.9) contrast(1.04);
+    transition:
+      transform 0.25s steps(4),
+      filter 0.2s ease;
+  }
+
+  .pixel-card:hover .pixel-card__img {
+    transform: scale(1.04);
+    filter: saturate(1) contrast(1.06);
+  }
+
+  /* Sin imagen: patrón pixel + NO_SIGNAL (la rejilla no se descuadra) */
+  .pixel-card__image--empty {
+    display: grid;
+    place-items: center;
+    background:
+      conic-gradient(
+        #12181d 25%,
+        #0c1015 0 50%,
+        #12181d 0 75%,
+        #0c1015 0
+      )
+      0 0 / 16px 16px;
+  }
+
+  .pixel-card__nosignal {
+    padding: 4px 8px;
+    background: rgb(8 11 14 / 0.88);
+    color: #b9c8cf;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .pixel-card__scanline {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.11) 0,
+      rgb(0 0 0 / 0.11) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  }
+
+  /* Esquinas de visor */
+  .pixel-card__corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #D9AD8C;
+    opacity: 0.85;
+  }
+
+  .pixel-card__corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+  .pixel-card__corner--tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+  .pixel-card__corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+  .pixel-card__corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+  /* HUD: siempre sobre fondo oscuro → colores fijos (igual en claro y oscuro) */
+  .pixel-card__hud {
+    position: absolute;
+    bottom: 10px;
+    z-index: 2;
+    padding: 3px 6px;
+    background: rgb(8 11 14 / 0.88);
+    color: #b9c8cf;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .pixel-card__hud--left { left: 10px; }
+
+  .pixel-card__hud--right {
+    right: 10px;
+    color: #D9AD8C;
+  }
+
+
+  /* ================================================================
+     META
+  ================================================================ */
+
+  .pixel-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem 0.35rem;
+  }
+
+  .date-chip {
+    color: var(--c-body);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .date-chip__prefix {
+    color: var(--c-accent-2);
+  }
+
+  .meta-divider {
+    color: var(--c-muted);
+    font-size: 0.75rem;
+  }
+
+  /* Badge de categoría: teal sobre barra; hover como los chips del Hero */
+  .card-badge {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 7px;
+    background: var(--c-bar);
+    border: 2px solid rgb(var(--px-border));
+    color: var(--c-accent);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.58rem;
+    line-height: 1.4;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      transform 0.1s steps(2),
+      background 0.1s steps(2),
+      color 0.1s steps(2),
+      box-shadow 0.1s steps(2);
+  }
+
+  .card-badge:hover,
+  .card-badge:focus-visible {
+    transform: translate(-2px, -2px);
+    background: #D9AD8C;
+    color: #182027;
+    box-shadow: 3px 3px 0 #A96F4C;
+  }
+
+
+  /* ================================================================
+     CONTENIDO
+  ================================================================ */
+
+  .pixel-card__content {
+    padding: 0.3rem 1rem 1.1rem;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--c-ink);
+  }
+
+  /* Enlace "estirado": toda la tarjeta es clicable */
+  .card-title__link {
+    display: flex;
+    gap: 0.4rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-title__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .card-title__link:focus-visible {
+    outline: none;
+  }
+
+  .card-title__link:focus-visible::after {
+    outline: 3px solid var(--c-accent);
+    outline-offset: -5px;
+  }
+
+  .card-title__arrow {
+    flex-shrink: 0;
+    color: var(--c-accent-2);
+    font-weight: 900;
+    transition: transform 0.1s steps(2);
+  }
+
+  .pixel-card:hover .card-title__arrow {
+    transform: translateX(4px);
+    color: #C0805A;
+  }
+
+  .pixel-card:hover .card-title__text {
+    color: #C0805A;
+  }
+
+  /* Máx. 2 líneas: con muchos posts las tarjetas se mantienen parejas */
+  .card-title__text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .card-desc {
+    display: -webkit-box;
+    margin: 0.6rem 0 0;
+    overflow: hidden;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--c-body);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+
+  /* ================================================================
+     PIE
+  ================================================================ */
+
+  .pixel-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    margin-top: auto;
+    padding: 0 1rem;
+    background: var(--c-bar);
+    border-top: 1px dashed rgb(var(--px-border));
+    color: var(--c-muted);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .pixel-card__footer-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--c-accent);
+  }
+
+  .pixel-card__footer-status i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+  }
+
+
+  /* ================================================================
+     RESPONSIVE
+  ================================================================ */
+
+  @media (max-width: 1023px) {
+    .pixel-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem 1.5rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pixel-grid {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+
+    .pixel-card {
+      filter: drop-shadow(4px 4px 0 var(--c-shadow));
+    }
+
+    .pixel-card:hover,
+    .pixel-card:focus-within {
+      transform: translate(-2px, -2px);
+      filter: drop-shadow(6px 6px 0 #A96F4C);
+    }
+
+    .pixel-card__meta {
+      padding: 0.8rem 0.85rem 0.3rem;
+    }
+
+    .pixel-card__content {
+      padding: 0.3rem 0.85rem 1rem;
+    }
+
+    .pixel-card__footer {
+      padding: 0 0.85rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pixel-card,
+    .pixel-card__edge,
+    .pixel-card__img,
+    .card-title__arrow,
+    .card-badge {
+      transition: none;
+    }
+
+    .pixel-card:hover,
+    .pixel-card:focus-within,
+    .pixel-card:hover .pixel-card__img {
+      transform: none;
+    }
+  }
+</style>

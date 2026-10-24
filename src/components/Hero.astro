@@ -1,0 +1,710 @@
+---
+import { Image } from 'astro:assets';
+import config from '@config/config.json';
+import social from '@config/social';
+
+const socialItems = social.networks;
+---
+
+<section class="hero-retro">
+
+  <div class="hero-retro__scanlines"></div>
+
+  <div class="hero-retro__inner">
+
+    <!-- =========================================================
+         BARRA SUPERIOR
+    ========================================================== -->
+
+    <div class="hero-terminal">
+
+      <span class="hero-terminal__dot"></span>
+
+      <span>PLAYER::PROFILE</span>
+
+      <span class="hero-terminal__meta">
+        <span class="hero-terminal__id">ID::001</span>
+        <span class="hero-terminal__status">ONLINE</span>
+      </span>
+
+    </div>
+
+
+    <!-- =========================================================
+         CONTENT (grid: avatar | cabecera + bio, redes debajo)
+    ========================================================== -->
+
+    <div class="hero-content">
+
+      <!-- AVATAR -->
+      <div class="avatar-wrapper">
+
+        <div class="avatar-frame">
+
+          <div class="avatar-corners"></div>
+
+          <div class="avatar-image">
+
+            <Image
+              width={256}
+              height={256}
+              src={config.author.avatar}
+              alt={config.author.name}
+              decoding="async"
+              loading="eager"
+            />
+
+          </div>
+
+          <div class="avatar-scanline"></div>
+
+        </div>
+
+
+        <div class="avatar-status">
+
+          <span class="status-dot"></span>
+
+          <span>ACTIVE</span>
+
+        </div>
+
+      </div>
+
+
+      <!-- CABECERA -->
+      <div class="hero-head">
+
+        <div class="hero-kicker">
+          <span>&gt;</span>
+          SYSTEM USER
+        </div>
+
+
+        <h1 class="hero-name">
+          {config.author.name}
+        </h1>
+
+
+        <div class="hero-divider">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+      </div>
+
+
+      <!-- BIO -->
+      <p class="hero-bio">
+        {config.author.bio}
+      </p>
+
+
+      <!-- SOCIAL -->
+      <div class="social-area">
+
+        <span class="social-label">
+          CONNECT_WITH_ME::
+        </span>
+
+
+        <div class="social-list">
+
+          {
+            socialItems?.map((item) => (
+
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-chip"
+                aria-label={item.name}
+              >
+
+                <span class="social-chip__icon">
+                  <Fragment set:html={item.svg} />
+                </span>
+
+                <span class="social-chip__name">
+                  {item.name}
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         FOOTER BAR
+    ========================================================== -->
+
+    <div class="hero-footer">
+
+      <span>
+        POKE::SYSTEM
+      </span>
+
+      <span class="hero-footer__line"></span>
+
+      <span>
+        8BIT_MODE
+      </span>
+
+      <span class="hero-footer__line"></span>
+
+      <span>
+        READY_
+      </span>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<style>
+  /* ============================================================
+     TOKENS DEL HERO
+
+     Autocontenido: solo depende de --px-cyan, --px-orange y
+     --px-border de global.css. Los colores de TEXTO tienen una
+     versión oscura para modo claro (el teal/naranja claros no
+     se leen sobre crema) y la original para modo oscuro.
+  ============================================================ */
+
+  .hero-retro {
+    --h-bg-1: #e8e2d5;
+    --h-bg-2: #e3ddcf;
+    --h-surface: #ddd6c8;        /* barra, chips */
+    --h-surface-2: #d6d0c2;      /* marco del avatar */
+    --h-grid: rgb(24 32 39 / 0.055);
+
+    --h-ink: #182027;            /* nombre */
+    --h-body: #3f3f46;           /* bio */
+    --h-muted: #5f686f;          /* etiquetas pequeñas */
+
+    --h-accent: #095c50;         /* teal legible en claro */
+    --h-accent-2: #8a3d00;       /* naranja legible en claro */
+
+    --h-shadow: rgb(38 52 58 / 0.18);
+
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    color: var(--h-body);
+    background: linear-gradient(180deg, var(--h-bg-1) 0%, var(--h-bg-2) 100%);
+    border-bottom: 1px solid rgb(var(--px-border));
+  }
+
+  :global(.dark) .hero-retro {
+    --h-bg-1: #0c1015;
+    --h-bg-2: #0c1015;
+    --h-surface: #151b21;
+    --h-surface-2: #11171c;
+    --h-grid: rgb(255 255 255 / 0.025);
+
+    --h-ink: #e8edf0;
+    --h-body: #c7d2d9;
+    --h-muted: #9aa4ab;
+
+    --h-accent: rgb(var(--px-cyan));
+    --h-accent-2: rgb(var(--px-orange));
+
+    --h-shadow: rgb(var(--px-cyan) / 0.2);
+  }
+
+
+  /* ============================================================
+     CUADRÍCULA
+  ============================================================ */
+
+  .hero-retro::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.8;
+    background-size: 24px 24px;
+    background-image:
+      linear-gradient(to right, var(--h-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--h-grid) 1px, transparent 1px);
+  }
+
+
+  /* ============================================================
+     CONTENEDOR
+  ============================================================ */
+
+  .hero-retro__inner {
+    position: relative;
+    z-index: 2;
+    width: min(calc(100% - 2rem), 64rem);
+    margin-inline: auto;
+    padding: 0.9rem 0 1.1rem;
+  }
+
+
+  /* ============================================================
+     SCANLINES — MUY SUTILES
+  ============================================================ */
+
+  .hero-retro__scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    z-index: 1;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 4px,
+      rgb(0 0 0 / 0.08) 5px
+    );
+  }
+
+
+  /* ============================================================
+     BARRA SUPERIOR (ancho completo)
+  ============================================================ */
+
+  .hero-terminal {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+    padding: 5px 10px;
+    border: 1px solid rgb(var(--px-border));
+    background: var(--h-surface);
+    color: var(--h-body);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    box-shadow: 3px 3px 0 var(--h-shadow);
+  }
+
+  .hero-terminal__dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    background: var(--h-accent);
+    box-shadow: 4px 0 var(--h-accent);
+    margin-right: 4px;
+  }
+
+  .hero-terminal__meta {
+    display: flex;
+    gap: 14px;
+    margin-left: auto;
+  }
+
+  .hero-terminal__id {
+    color: var(--h-muted);
+  }
+
+  .hero-terminal__status {
+    color: var(--h-accent);
+  }
+
+
+  /* ============================================================
+     GRID PRINCIPAL
+
+     Escritorio:   avatar | cabecera
+                   avatar | bio
+                   redes (ancho completo)
+
+     Móvil:        avatar | cabecera
+                   bio (ancho completo)
+                   redes (ancho completo)
+  ============================================================ */
+
+  .hero-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'avatar head'
+      'avatar bio'
+      'social social';
+    column-gap: 1.5rem;
+    row-gap: 0.6rem;
+    align-items: start;
+  }
+
+  .avatar-wrapper { grid-area: avatar; }
+  .hero-head      { grid-area: head; min-width: 0; }
+  .hero-bio       { grid-area: bio; }
+  .social-area    { grid-area: social; }
+
+
+  /* ============================================================
+     KICKER
+  ============================================================ */
+
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 0.4rem;
+    color: var(--h-accent-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .hero-kicker span {
+    color: var(--h-accent);
+  }
+
+
+  /* ============================================================
+     NOMBRE
+  ============================================================ */
+
+  .hero-name {
+    margin: 0;
+    color: var(--h-ink);
+    font-family: 'Press Start 2P', 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+    text-shadow: 2px 2px 0 rgb(var(--px-orange));
+  }
+
+  @media (min-width: 768px) {
+    .hero-name {
+      font-size: 1.35rem;
+    }
+  }
+
+
+  /* ============================================================
+     DIVISOR PIXEL
+  ============================================================ */
+
+  .hero-divider {
+    display: flex;
+    gap: 3px;
+    margin-top: 0.65rem;
+  }
+
+  .hero-divider span {
+    width: 8px;
+    height: 4px;
+    background: rgb(var(--px-border));
+  }
+
+  .hero-divider span:nth-child(1) {
+    width: 24px;
+    background: var(--h-accent-2);
+  }
+
+  .hero-divider span:nth-child(2) {
+    background: var(--h-accent);
+  }
+
+
+  /* ============================================================
+     BIO
+  ============================================================ */
+
+  .hero-bio {
+    max-width: 42rem;
+    margin: 0;
+    color: var(--h-body);
+    font-size: 0.85rem;
+    line-height: 1.65;
+  }
+
+  @media (min-width: 768px) {
+    .hero-bio {
+      font-size: 0.93rem;
+    }
+  }
+
+
+  /* ============================================================
+     SOCIAL (fila propia, separada por línea discontinua)
+  ============================================================ */
+
+  .social-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 0.4rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed rgb(var(--px-border));
+  }
+
+  .social-label {
+    color: var(--h-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .social-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .social-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 9px;
+    border: 2px solid rgb(var(--px-border));
+    background: var(--h-surface);
+    color: var(--h-body);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 var(--h-shadow);
+    transition:
+      transform 0.1s steps(2),
+      background 0.1s steps(2),
+      color 0.1s steps(2);
+  }
+
+  .social-chip__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .social-chip__icon :global(svg) {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .social-chip__name {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .social-chip__name {
+      display: inline;
+    }
+  }
+
+  .social-chip:hover,
+  .social-chip:focus-visible {
+    transform: translate(-2px, -2px);
+    background: rgb(var(--px-cyan));
+    color: #182027;
+    box-shadow: 3px 3px 0 rgb(var(--px-orange));
+  }
+
+
+  /* ============================================================
+     AVATAR
+  ============================================================ */
+
+  .avatar-wrapper {
+    position: relative;
+    width: 88px;
+  }
+
+  @media (min-width: 768px) {
+    .avatar-wrapper {
+      width: 116px;
+    }
+  }
+
+  .avatar-frame {
+    position: relative;
+    padding: 6px;
+    background: var(--h-surface-2);
+    border: 3px solid rgb(var(--px-border));
+    box-shadow: 4px 4px 0 var(--h-shadow);
+  }
+
+  .avatar-image {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    background: #20282d;
+  }
+
+  .avatar-image :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+
+
+  /* ============================================================
+     ESQUINAS PIXEL
+  ============================================================ */
+
+  .avatar-corners {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border: 2px solid var(--h-accent);
+    clip-path: polygon(
+      0 0, 16px 0, 16px 2px, 2px 2px, 2px 16px, 0 16px,
+      100% 0, calc(100% - 16px) 0, calc(100% - 16px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 16px, 100% 16px,
+      0 100%, 16px 100%, 16px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 16px), 0 calc(100% - 16px),
+      100% 100%, calc(100% - 16px) 100%, calc(100% - 16px) calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) calc(100% - 16px), 100% calc(100% - 16px)
+    );
+  }
+
+
+  /* ============================================================
+     SCANLINE AVATAR
+  ============================================================ */
+
+  .avatar-scanline {
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    opacity: 0.12;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 4px,
+      rgb(255 255 255 / 0.12) 5px
+    );
+  }
+
+
+  /* ============================================================
+     STATUS
+  ============================================================ */
+
+  .avatar-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--h-accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--h-accent);
+    box-shadow: 3px 0 var(--h-accent);
+  }
+
+
+  /* ============================================================
+     FOOTER
+  ============================================================ */
+
+  .hero-footer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 1.1rem;
+    color: var(--h-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .hero-footer__line {
+    flex: 1;
+    height: 1px;
+    background: rgb(var(--px-border));
+  }
+
+
+  /* ============================================================
+     MOBILE
+  ============================================================ */
+
+  @media (max-width: 639px) {
+    .hero-retro__inner {
+      padding-top: 0.8rem;
+    }
+
+    .hero-content {
+      grid-template-areas:
+        'avatar head'
+        'bio bio'
+        'social social';
+      column-gap: 1rem;
+      row-gap: 0.8rem;
+      align-items: center;
+    }
+
+    .hero-name {
+      font-size: 0.8rem;
+      text-shadow: 1px 1px 0 rgb(var(--px-orange));
+    }
+
+    .hero-bio {
+      font-size: 0.82rem;
+    }
+
+    .avatar-wrapper {
+      width: 74px;
+    }
+
+    .avatar-frame {
+      padding: 4px;
+      border-width: 2px;
+      box-shadow: 3px 3px 0 var(--h-shadow);
+    }
+
+    .avatar-scanline {
+      inset: 4px;
+    }
+
+    .hero-footer {
+      margin-top: 0.9rem;
+    }
+  }
+
+
+  /* ============================================================
+     REDUCED MOTION
+  ============================================================ */
+
+  @media (prefers-reduced-motion: reduce) {
+    .social-chip {
+      transition: none;
+    }
+
+    .social-chip:hover,
+    .social-chip:focus-visible {
+      transform: none;
+    }
+  }
+</style>

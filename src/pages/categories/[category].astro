@@ -1,0 +1,307 @@
+---
+import Base from '@layouts/Base.astro';
+import { getSinglePage } from '@utils/getAllTags';
+import {
+  getTermList,
+  getPostsByTerm,
+  getPostDate,
+  formatDate,
+  plural,
+} from '@utils/taxonomy';
+
+export async function getStaticPaths() {
+  const posts = await getSinglePage('blog');
+  const categories = getTermList(posts, 'categories'); // únicas por slug
+
+  return categories.map((cat) => ({
+    params: { category: cat.slug },
+    props: { categoryName: cat.name },
+  }));
+}
+
+const { category } = Astro.params;
+const { categoryName } = Astro.props;
+
+const posts = await getSinglePage('blog');
+const filtered = getPostsByTerm(posts, 'categories', category as string);
+
+// Agrupa por año (ya vienen ordenados de más reciente a más antiguo)
+const groups: { year: string; posts: any[] }[] = [];
+for (const post of filtered) {
+  const d = getPostDate(post);
+  const year = d ? String(d.getUTCFullYear()) : 'No date';
+  let group = groups.find((g) => g.year === year);
+  if (!group) {
+    group = { year, posts: [] };
+    groups.push(group);
+  }
+  group.posts.push(post);
+}
+---
+
+<Base>
+  <section class="catp">
+
+    <header class="catp-head">
+      <a href="/categories" class="catp-head__back">&larr; Categories</a>
+      <div class="catp-head__row">
+        <h1>{categoryName}</h1>
+        <span class="catp-head__meta">{plural(filtered.length, 'post', 'posts')}</span>
+      </div>
+    </header>
+
+    {
+      groups.length > 0 ? (
+        <div class="catp-list">
+          {groups.map((group) => (
+            <section class="year">
+              <h2 class="year__label">{group.year}</h2>
+              <ul class="year__posts">
+                {group.posts.map((post) => (
+                  <li class="post">
+                    <a href={`/blog/${post.slug ?? post.id}`} class="post__link">
+                      <span class="post__date">{formatDate(getPostDate(post), false)}</span>
+                      <span class="post__main">
+                        <span class="post__title">{post.data.title}</span>
+                        {post.data.description && (
+                          <span class="post__desc">{post.data.description}</span>
+                        )}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p class="catp-empty">
+          No posts in this category yet. <a href="/categories">View all categories</a>.
+        </p>
+      )
+    }
+
+  </section>
+</Base>
+
+<style>
+  .catp {
+    --ink: #303936;
+    --paper: #ded9cc;
+    --accent: #435749;
+    --muted: #555d58;
+    --edge: #303936;
+    --row-line: rgb(48 57 54 / 0.2);
+    --strip: rgb(48 57 54 / 0.07);
+    --hover: rgb(67 87 73 / 0.12);
+    --grid: rgb(48 57 54 / 0.035);
+
+    position: relative;
+    width: min(calc(100% - 2rem), 64rem);
+    margin-inline: auto;
+    padding-bottom: 3rem;
+  }
+
+  :global(.dark) .catp {
+    --ink: #d6ddd8;
+    --paper: #151b18;
+    --accent: #7fa08c;
+    --muted: #8a948e;
+    --edge: #4e5b53;
+    --row-line: rgb(255 255 255 / 0.1);
+    --strip: rgb(255 255 255 / 0.04);
+    --hover: rgb(127 160 140 / 0.12);
+    --grid: rgb(255 255 255 / 0.018);
+  }
+
+  .catp::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Cabecera */
+  .catp-head {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .catp-head__back {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .catp-head__back:hover {
+    text-decoration: underline;
+  }
+
+  .catp-head__back:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .catp-head__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .catp-head h1 {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .catp-head__meta {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Lista */
+  .catp-list {
+    overflow: hidden;
+    background: var(--paper);
+    border: 2px solid var(--edge);
+    box-shadow: 4px 4px 0 var(--edge);
+  }
+
+  .year + .year {
+    border-top: 2px solid var(--edge);
+  }
+
+  .year__label {
+    margin: 0;
+    padding: 0.45rem 0.9rem;
+    background: var(--strip);
+    border-bottom: 1px dashed var(--edge);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .year__posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post + .post {
+    border-top: 1px solid var(--row-line);
+  }
+
+  .post__link {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 0.85rem 0.9rem;
+    text-decoration: none;
+    transition: background 0.12s steps(2);
+  }
+
+  .post__link:hover,
+  .post__link:focus-visible {
+    background: var(--hover);
+  }
+
+  .post__link:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .post__date {
+    padding-top: 0.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .post__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .post__title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .post__link:hover .post__title,
+  .post__link:focus-visible .post__title {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .post__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .catp-empty {
+    margin: 0;
+    padding: 1.5rem 0;
+    color: var(--muted);
+  }
+
+  .catp-empty a {
+    color: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .catp {
+      width: min(calc(100% - 1rem), 64rem);
+    }
+    .catp-head h1 {
+      font-size: 1.4rem;
+    }
+    .post__link {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+    .post__date {
+      padding-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post__link {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,361 @@
+---
+import Base from '@layouts/Base.astro';
+
+/*
+ * Calavera en pixel art (16x16).
+ *   #  hueso     s  sombra (se calcula sola en el borde derecho)
+ *   e  cuenca    p  pupila neón     .  vacío
+ */
+const rows = [
+  '.....######.....',
+  '...##########...',
+  '..############..',
+  '..############..',
+  '..############..',
+  '..##eee##eee##..',
+  '..##epe##epe##..',
+  '..##eee##eee##..',
+  '..############..',
+  '..#####..#####..',
+  '...##########...',
+  '....########....',
+  '....##.##.##....',
+  '....##.##.##....',
+];
+
+const fills: Record<string, string> = {
+  '#': '#e9eaf5',
+  s: '#9b9dc4',
+  e: '#0a0912',
+  p: '#ff3fd8',
+};
+
+const cells = rows.flatMap((row, y) =>
+  [...row.replace(/#(\.*)$/, 's$1')]
+    .map((c, x) => ({ c, x, y }))
+    .filter(({ c }) => c !== '.')
+);
+---
+
+<Base
+  title="404 — Sample not found"
+  description="The binary you are looking for has been deleted, unpacked, or self-destructed inside a sandbox."
+  noindex
+  blogpost
+>
+  <section class="nf">
+    <div class="pixel-frame-shadow nf__shadow">
+      <div class="pixel-frame-outer">
+        <div class="pixel-frame-inner nf__win">
+
+          <!-- BARRA DE VENTANA -->
+          <div class="nf__bar">
+            <span class="nf__lights" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+            <span class="nf__bar-title">sample_404.bin — analysis</span>
+            <span class="nf__status">CRASHED</span>
+          </div>
+
+          <div class="nf__body">
+
+            <!-- ARTE -->
+            <div class="nf__art" aria-hidden="true">
+              <svg
+                class="nf__skull"
+                viewBox="0 0 16 14"
+                shape-rendering="crispEdges"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {cells.map(({ c, x, y }) => (
+                  <rect
+                    x={x}
+                    y={y}
+                    width="1"
+                    height="1"
+                    fill={fills[c]}
+                    class={c === 'p' ? 'pupil' : undefined}
+                  />
+                ))}
+              </svg>
+            </div>
+
+            <!-- INFO -->
+            <div class="nf__info">
+              <p class="nf__code">0xC0000005 — ACCESS_VIOLATION</p>
+              <h1 class="nf__title">404</h1>
+              <p class="nf__subtitle">Sample not found</p>
+
+              <ul class="nf__log">
+                <li><span class="nf__prompt">$</span> exec sample.bin</li>
+                <li class="nf__err">[!] segmentation fault at <span data-path>this path</span></li>
+                <li>[i] the binary was deleted, unpacked, or self-destructed inside a sandbox.</li>
+                <li>[i] maybe the URL is wrong. maybe the malware didn’t want to be analyzed.</li>
+                <li><span class="nf__prompt">$</span> <span class="nf__cursor"></span></li>
+              </ul>
+
+              <div class="nf__actions">
+                <a href="/" class="pixel-badge pixel-badge--accent">Return to lab</a>
+                <a href="/categories" class="pixel-badge">Browse categories</a>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- PIE -->
+          <div class="nf__foot">
+            <span>STATUS: SAMPLE_MISSING</span>
+            <span>PID 0404</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Muestra la ruta que se pidió (en un build estático el servidor no la conoce).
+  const showPath = () => {
+    document.querySelectorAll('[data-path]').forEach((el) => {
+      el.textContent = location.pathname;
+    });
+  };
+  document.addEventListener('astro:page-load', showPath);
+  showPath();
+</script>
+
+<style>
+  .nf {
+    display: grid;
+    place-items: center;
+    min-height: 60vh;
+    padding: 1rem 0;
+  }
+
+  .nf__shadow {
+    width: 100%;
+    max-width: 46rem;
+  }
+
+  /* Todo lo de dentro vive sobre el panel oscuro (igual en claro y oscuro) */
+  .nf__win {
+    font-family: 'JetBrains Mono', monospace;
+    color: rgb(214 216 232);
+  }
+
+  /* ---------- barra ---------- */
+
+  .nf__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    background: rgb(var(--px-panel-raised));
+    border-bottom: 2px solid rgb(var(--px-border));
+    color: #a3a6bf;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .nf__lights {
+    display: flex;
+    gap: 5px;
+  }
+
+  .nf__lights i {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border: 1px solid rgb(var(--px-ink));
+  }
+
+  .nf__lights i:nth-child(1) { background: rgb(var(--px-red)); }
+  .nf__lights i:nth-child(2) { background: rgb(var(--px-yellow)); }
+  .nf__lights i:nth-child(3) { background: rgb(var(--px-green)); }
+
+  .nf__bar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nf__status {
+    margin-left: auto;
+    padding: 2px 7px;
+    background: rgb(var(--px-red));
+    color: rgb(var(--px-ink));
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- cuerpo ---------- */
+
+  .nf__body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+    padding: 1.75rem;
+  }
+
+  /* Marco del arte con patrón de ajedrez pixel */
+  .nf__art {
+    display: grid;
+    place-items: center;
+    width: 9.5rem;
+    aspect-ratio: 1;
+    border: 2px solid rgb(var(--px-border));
+    background:
+      conic-gradient(
+        rgb(var(--px-panel-raised)) 25%,
+        rgb(var(--px-panel)) 0 50%,
+        rgb(var(--px-panel-raised)) 0 75%,
+        rgb(var(--px-panel)) 0
+      )
+      0 0 / 12px 12px;
+  }
+
+  .nf__skull {
+    width: 6.5rem;
+    height: auto;
+    /* Aberración cromática de la silueta (dura, sin blur) */
+    filter:
+      drop-shadow(2px 0 0 rgb(var(--px-cyan)))
+      drop-shadow(-2px 0 0 rgb(var(--px-magenta)));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf__skull .pupil {
+      animation: nf-pupil 3.2s steps(1) infinite;
+    }
+  }
+
+  @keyframes nf-pupil {
+    0%, 86% { fill: #ff3fd8; }
+    88%, 92% { fill: #0a0912; }
+    94%, 100% { fill: #ff3fd8; }
+  }
+
+  /* ---------- texto ---------- */
+
+  .nf__code {
+    margin: 0;
+    color: rgb(var(--px-cyan));
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .nf__title {
+    margin: 0.6rem 0 0.5rem;
+    color: #ffffff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 400;
+    line-height: 1;
+    text-shadow: 3px 3px 0 rgb(var(--px-magenta));
+  }
+
+  .nf__subtitle {
+    margin: 0 0 1.1rem;
+    color: rgb(var(--px-yellow));
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .nf__log {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0 0 1.4rem;
+    padding: 0.8rem 0.9rem;
+    list-style: none;
+    background: rgb(var(--px-ink));
+    border-left: 3px solid rgb(var(--px-cyan));
+    color: #a3a6bf;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .nf__log li {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .nf__prompt {
+    color: rgb(var(--px-green));
+    font-weight: 800;
+  }
+
+  .nf__err,
+  .nf__err span {
+    color: #ff7a84;
+  }
+
+  .nf__cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: text-bottom;
+    background: rgb(var(--px-cyan));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf__cursor {
+      animation: nf-blink 1.1s steps(1) infinite;
+    }
+  }
+
+  @keyframes nf-blink {
+    50% { opacity: 0; }
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  /* ---------- pie ---------- */
+
+  .nf__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 32px;
+    padding: 0 0.9rem;
+    align-items: center;
+    background: rgb(var(--px-panel-raised));
+    border-top: 1px solid rgb(var(--px-border));
+    color: #8c8fa8;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- móvil ---------- */
+
+  @media (max-width: 640px) {
+    .nf__body {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      justify-items: start;
+    }
+
+    .nf__art {
+      width: 7.5rem;
+    }
+
+    .nf__skull {
+      width: 5rem;
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+# Jekyll
+_site/
+_drafts
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# Sistema operativo
+.DS_Store
+
+# Node.js
+node_modules/
+
+# Astro
+.astro/
+dist/

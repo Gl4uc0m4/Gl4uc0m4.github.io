@@ -1,0 +1,293 @@
+---
+import Base from '@layouts/Base.astro';
+import { getSinglePage } from '@utils/getAllTags';
+import { getTagList } from '@utils/tags';
+
+const posts = await getSinglePage('blog');
+const tags = getTagList(posts);
+---
+
+<Base>
+  <section class="tags-section">
+
+    <!-- CABECERA -->
+    <div class="tags-heading">
+      <div>
+        <span class="tags-kicker">SYSTEM::TAXONOMY</span>
+        <h1>Tags</h1>
+      </div>
+      <span class="tags-heading__status">[ INDEX ]</span>
+    </div>
+
+    <!-- TAGS -->
+    {
+      tags.length > 0 ? (
+        <ul class="tags-grid">
+          {tags.map((tag, index) => (
+            <li class="tags-item">
+              <a
+                href={`/tags/${tag.slug}`}
+                class="tags-link"
+                title={`${tag.count} ${tag.count === 1 ? 'post' : 'posts'} con el tag ${tag.name}`}
+              >
+                <span class="tags-index">{String(index + 1).padStart(2, '0')}</span>
+                <span class="tags-name">{tag.name}</span>
+                <span class="tags-count">[{tag.count}]</span>
+                <span class="tags-arrow" aria-hidden="true">&gt;&gt;</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="tags-empty">NO_TAGS_FOUND_</p>
+      )
+    }
+
+    <!-- FOOTER -->
+    <div class="tags-footer">
+      <span>TOTAL:: {tags.length}</span>
+      <span>STATUS:: READY</span>
+    </div>
+
+  </section>
+</Base>
+
+<style>
+  .tags-section {
+    --ink: #303936;
+    --paper: #ded9cc;
+    --paper-hover: #d3cec1;
+    --accent: #4f6558;
+    --muted: #5a625d;
+    --line: #8d928b;
+    --grid: rgb(48 57 54 / 0.035);
+
+    position: relative;
+    width: min(calc(100% - 2rem), 64rem);
+    margin-inline: auto;
+    padding-bottom: 3rem;
+  }
+
+  :global(.dark) .tags-section {
+    --ink: #d6ddd8;
+    --paper: #151b18;
+    --paper-hover: #1b231f;
+    --accent: #7fa08c;
+    --muted: #8a948e;
+    --line: #4e5b53;
+    --grid: rgb(255 255 255 / 0.018);
+  }
+
+  /* Grid de fondo */
+  .tags-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Heading */
+  .tags-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .tags-kicker {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .tags-heading h1 {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .tags-heading__status {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    background: rgb(99 119 107 / 0.08);
+  }
+
+  /* Grid de tags */
+  .tags-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags-item {
+    min-width: 0;
+  }
+
+  .tags-link {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto auto;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 48px;
+    padding: 0.65rem 0.75rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    text-decoration: none;
+    transition:
+      transform 0.12s steps(2),
+      box-shadow 0.12s steps(2),
+      background 0.12s steps(2);
+  }
+
+  :global(.dark) .tags-link {
+    border-color: var(--line);
+    box-shadow: 4px 4px 0 var(--line);
+  }
+
+  .tags-link:hover,
+  .tags-link:focus-visible {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+    background: var(--paper-hover);
+  }
+
+  :global(.dark) .tags-link:hover,
+  :global(.dark) .tags-link:focus-visible {
+    box-shadow: 2px 2px 0 var(--line);
+  }
+
+  .tags-link:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .tags-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .tags-name {
+    min-width: 0;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .tags-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .tags-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    transition: transform 0.12s steps(2);
+  }
+
+  .tags-link:hover .tags-arrow,
+  .tags-link:focus-visible .tags-arrow {
+    transform: translateX(3px);
+  }
+
+  .tags-empty {
+    padding: 1.5rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  .tags-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  /* Tablet */
+  @media (max-width: 900px) {
+    .tags-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .tags-section {
+      width: min(calc(100% - 1rem), 64rem);
+    }
+    .tags-grid {
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+    .tags-heading {
+      align-items: center;
+    }
+    .tags-heading h1 {
+      font-size: 1.1rem;
+    }
+    .tags-link {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tags-link,
+    .tags-arrow {
+      transition: none;
+    }
+    .tags-link:hover,
+    .tags-link:focus-visible {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,299 @@
+---
+import Base from '@layouts/Base.astro';
+import { getSinglePage } from '@utils/getAllTags';
+import { getTermList, getPostDate, formatDate, plural } from '@utils/taxonomy';
+
+const posts = await getSinglePage('blog');
+const categories = getTermList(posts, 'categories');
+const useFeatured = categories.length >= 3;
+---
+
+<Base>
+  <section class="cats">
+
+    <header class="cats-head">
+      <h1>Categories</h1>
+      <span class="cats-head__meta">{plural(categories.length, 'category', 'categories')}</span>
+    </header>
+
+    {
+      categories.length > 0 ? (
+        <ul class="cats-grid">
+          {categories.map((cat, i) => {
+            const featured = useFeatured && i === 0;
+            return (
+              <li class:list={['cat', { 'cat--featured': featured }]}>
+                <a
+                  href={`/categories/${cat.slug}`}
+                  class="cat__link"
+                  title={`View ${cat.count} ${cat.count === 1 ? 'post' : 'posts'} in ${cat.name}`}
+                >
+                  <span class="cat__tab">
+                    <span>/{cat.slug}</span>
+                    <span>{plural(cat.count, 'post', 'posts')}</span>
+                  </span>
+
+                  <span class="cat__body">
+                    <span class="cat__name">{cat.name}</span>
+
+                    <span class="cat__recent">
+                      {cat.posts.slice(0, featured ? 3 : 1).map((post) => (
+                        <span class="cat__post">
+                          <span class="cat__date">{formatDate(getPostDate(post)) || '—'}</span>
+                          <span class="cat__title">{post.data.title}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="cats-empty">No categories yet. Add <code>categories</code> to your posts' frontmatter.</p>
+      )
+    }
+
+  </section>
+</Base>
+
+<style>
+  .cats {
+    --ink: #303936;
+    --paper: #ded9cc;
+    --paper-hover: #d3cec1;
+    --accent: #435749;
+    --muted: #555d58;
+    --edge: #303936;
+    --tab-bg: #303936;
+    --tab-ink: #ded9cc;
+    --grid: rgb(48 57 54 / 0.035);
+
+    position: relative;
+    width: min(calc(100% - 2rem), 64rem);
+    margin-inline: auto;
+    padding-bottom: 3rem;
+  }
+
+  :global(.dark) .cats {
+    --ink: #d6ddd8;
+    --paper: #151b18;
+    --paper-hover: #1b231f;
+    --accent: #7fa08c;
+    --muted: #8a948e;
+    --edge: #4e5b53;
+    --tab-bg: #2b3731;
+    --tab-ink: #d6ddd8;
+    --grid: rgb(255 255 255 / 0.018);
+  }
+
+  .cats::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Cabecera */
+  .cats-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .cats-head h1 {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .cats-head__meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Grid */
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cat {
+    min-width: 0;
+  }
+
+  .cat--featured {
+    grid-column: 1 / -1;
+  }
+
+  /* Tarjeta tipo carpeta: pestaña + cuerpo */
+  .cat__link {
+    display: block;
+    text-decoration: none;
+    transition: transform 0.12s steps(2);
+  }
+
+  .cat__tab {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.3rem 0.7rem;
+    background: var(--tab-bg);
+    color: var(--tab-ink);
+    border: 2px solid var(--edge);
+    border-bottom: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .cat__tab > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cat__tab > span:last-child {
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  .cat__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1rem;
+    background: var(--paper);
+    border: 2px solid var(--edge);
+    box-shadow: 4px 4px 0 var(--edge);
+    transition:
+      box-shadow 0.12s steps(2),
+      background 0.12s steps(2);
+  }
+
+  .cat__name {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .cat--featured .cat__name {
+    font-size: 2rem;
+  }
+
+  .cat__recent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .cat__post {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .cat__date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .cat__title {
+    overflow: hidden;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .cat__link:hover,
+  .cat__link:focus-visible {
+    transform: translate(2px, 2px);
+  }
+
+  .cat__link:hover .cat__body,
+  .cat__link:focus-visible .cat__body {
+    box-shadow: 2px 2px 0 var(--edge);
+    background: var(--paper-hover);
+  }
+
+  .cat__link:hover .cat__name,
+  .cat__link:focus-visible .cat__name {
+    color: var(--accent);
+  }
+
+  .cat__link:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .cats-empty {
+    margin: 0;
+    padding: 1.5rem 0;
+    color: var(--muted);
+  }
+
+  @media (max-width: 700px) {
+    .cats-grid {
+      grid-template-columns: 1fr;
+    }
+    .cat--featured .cat__name {
+      font-size: 1.6rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cats {
+      width: min(calc(100% - 1rem), 64rem);
+    }
+    .cats-head h1 {
+      font-size: 1.4rem;
+    }
+    .cat__post {
+      grid-template-columns: 5.25rem minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cat__link,
+    .cat__body {
+      transition: none;
+    }
+    .cat__link:hover,
+    .cat__link:focus-visible {
+      transform: none;
+    }
+  }
+</style>
