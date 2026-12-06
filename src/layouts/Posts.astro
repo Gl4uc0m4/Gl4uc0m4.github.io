@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import FormattedDate from '@components/FormattedDate.astro';
 import config from '@config/config.json';
-import { slugify } from '@utils/slug';
+import { slugifyTerm } from '@utils/taxonomy';
 
 /*
  * posts : posts de la página actual.
@@ -91,7 +91,7 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
               {(post.data.categories ?? []).length > 0 && <span class="meta-divider">/</span>}
 
               {(post.data.categories ?? []).slice(0, 2).map((item) => (
-                <a href={`/categories/${slugify(item)}`} class="card-badge">
+                <a href={`/categories/${slugifyTerm(item)}`} class="card-badge">
                   {item}
                 </a>
               ))}
@@ -128,8 +128,8 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
 <style>
   /* ================================================================
      TOKENS
-     Autocontenido: depende de los tokens --px-* de global.css. Claro por defecto, oscuro con .dark.
-     (prefijo --c- para no chocar con los --px-* globales)
+     Autocontenido: depende de los tokens --px-* de global.css.
+     Claro por defecto, oscuro con .dark.
   ================================================================ */
 
   .pixel-grid {
@@ -138,12 +138,13 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     --c-media: #080b0e;
 
     --c-ink: #182027;
-    --c-body: #3f3f46;
-    --c-muted: #5f686f;
+    --c-body: #38434a;
+    --c-muted: #4c5860;
 
-    --c-accent: #095c50;       /* teal legible sobre crema */
-    --c-accent-2: #8a3d00;     /* naranja legible sobre crema */
+    --c-accent: #075e54;
+    --c-accent-2: #8a3d00;
 
+    --c-border: #303936;
     --c-shadow: rgb(38 52 58 / 0.22);
 
     display: grid;
@@ -158,19 +159,18 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
 
     --c-ink: #e8edf0;
     --c-body: #c7d2d9;
-    --c-muted: #9aa4ab;
+    --c-muted: #a3aeb5;
 
     --c-accent: rgb(var(--px-cyan));
     --c-accent-2: rgb(var(--px-orange));
 
+    --c-border: #6b7d87;
     --c-shadow: rgb(var(--px-cyan) / 0.2);
   }
 
 
   /* ================================================================
      CARD
-     Sombra dura con drop-shadow (clip-path recorta box-shadow).
-     En hover: marco lavanda y sombra morada suave.
   ================================================================ */
 
   .pixel-card {
@@ -187,11 +187,10 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     filter: drop-shadow(8px 8px 0 #A96F4C);
   }
 
-  /* Borde de 3px con esquinas escalonadas */
   .pixel-card__edge {
     height: 100%;
     padding: 3px;
-    background: rgb(var(--px-border));
+    background: var(--c-border);
     transition: background 0.12s steps(2);
 
     clip-path: polygon(
@@ -225,7 +224,7 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
 
 
   /* ================================================================
-     BARRA (semáforo + IMG::NN + SYS)
+     BARRA
   ================================================================ */
 
   .pixel-card__bar {
@@ -235,7 +234,7 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     min-height: 32px;
     padding: 0 0.8rem;
     background: var(--c-bar);
-    border-bottom: 2px solid rgb(var(--px-border));
+    border-bottom: 2px solid var(--c-border);
     color: var(--c-accent);
     font-size: 0.64rem;
     font-weight: 800;
@@ -297,7 +296,6 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     filter: saturate(1) contrast(1.06);
   }
 
-  /* Sin imagen: patrón pixel + NO_SIGNAL (la rejilla no se descuadra) */
   .pixel-card__image--empty {
     display: grid;
     place-items: center;
@@ -334,7 +332,6 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     );
   }
 
-  /* Esquinas de visor */
   .pixel-card__corner {
     position: absolute;
     width: 16px;
@@ -348,7 +345,6 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
   .pixel-card__corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
   .pixel-card__corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 
-  /* HUD: siempre sobre fondo oscuro → colores fijos (igual en claro y oscuro) */
   .pixel-card__hud {
     position: absolute;
     bottom: 10px;
@@ -397,21 +393,30 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     font-size: 0.75rem;
   }
 
-  /* Badge de categoría: teal sobre barra; hover como los chips del Hero */
   .card-badge {
     position: relative;
     z-index: 2;
     display: inline-flex;
     align-items: center;
-    padding: 5px 7px;
+
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    padding: 5px 8px;
     background: var(--c-bar);
-    border: 2px solid rgb(var(--px-border));
+    border: 2px solid var(--c-border);
     color: var(--c-accent);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 0.58rem;
+
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
     line-height: 1.4;
+    letter-spacing: 0.02em;
+
     text-decoration: none;
-    text-transform: uppercase;
+
     transition:
       transform 0.1s steps(2),
       background 0.1s steps(2),
@@ -444,7 +449,6 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     color: var(--c-ink);
   }
 
-  /* Enlace "estirado": toda la tarjeta es clicable */
   .card-title__link {
     display: flex;
     gap: 0.4rem;
@@ -484,7 +488,6 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     color: #C0805A;
   }
 
-  /* Máx. 2 líneas: con muchos posts las tarjetas se mantienen parejas */
   .card-title__text {
     display: -webkit-box;
     overflow: hidden;
@@ -517,7 +520,7 @@ const num = (index: number) => String(start + index + 1).padStart(2, '0');
     margin-top: auto;
     padding: 0 1rem;
     background: var(--c-bar);
-    border-top: 1px dashed rgb(var(--px-border));
+    border-top: 1px dashed var(--c-border);
     color: var(--c-muted);
     font-size: 0.62rem;
     font-weight: 800;

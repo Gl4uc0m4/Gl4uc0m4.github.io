@@ -5,16 +5,22 @@ import { getTagList } from '@utils/tags';
 
 const posts = await getSinglePage('blog');
 const tags = getTagList(posts);
+
+const maxCount = Math.max(1, ...tags.map((t) => t.count));
+const BLOCKS = 5;
+const level = (count: number) => Math.max(1, Math.ceil((count / maxCount) * BLOCKS));
 ---
 
 <Base>
   <section class="tags-section">
 
+    <div class="tags-topline"></div>
+
     <!-- CABECERA -->
     <div class="tags-heading">
       <div>
         <span class="tags-kicker">SYSTEM::TAXONOMY</span>
-        <h1>Tags</h1>
+        <h1>Tags<span class="cursor" aria-hidden="true">_</span></h1>
       </div>
       <span class="tags-heading__status">[ INDEX ]</span>
     </div>
@@ -31,9 +37,19 @@ const tags = getTagList(posts);
                 title={`${tag.count} ${tag.count === 1 ? 'post' : 'posts'} con el tag ${tag.name}`}
               >
                 <span class="tags-index">{String(index + 1).padStart(2, '0')}</span>
-                <span class="tags-name">{tag.name}</span>
-                <span class="tags-count">[{tag.count}]</span>
-                <span class="tags-arrow" aria-hidden="true">&gt;&gt;</span>
+
+                <span class="tags-name">
+                  <span class="tags-marker" aria-hidden="true">&gt;</span>
+                  {tag.name}
+                </span>
+
+                <span class="tags-meter" aria-hidden="true">
+                  {Array.from({ length: BLOCKS }).map((_, i) => (
+                    <i class:list={{ on: i < level(tag.count) }}></i>
+                  ))}
+                </span>
+
+                <span class="tags-count">{String(tag.count).padStart(2, '0')}</span>
               </a>
             </li>
           ))}
@@ -45,7 +61,7 @@ const tags = getTagList(posts);
 
     <!-- FOOTER -->
     <div class="tags-footer">
-      <span>TOTAL:: {tags.length}</span>
+      <span>TOTAL:: {String(tags.length).padStart(2, '0')}</span>
       <span>STATUS:: READY</span>
     </div>
 
@@ -55,30 +71,32 @@ const tags = getTagList(posts);
 <style>
   .tags-section {
     --ink: #303936;
-    --paper: #ded9cc;
-    --paper-hover: #d3cec1;
+    --paper: #e4dfd2;
+    --paper-hover: #d9d4c6;
     --accent: #4f6558;
     --muted: #5a625d;
     --line: #8d928b;
-    --grid: rgb(48 57 54 / 0.035);
+    --block-off: rgb(48 57 54 / 0.14);
+    --grid: rgb(48 57 54 / 0.045);
 
     position: relative;
     width: min(calc(100% - 2rem), 64rem);
     margin-inline: auto;
-    padding-bottom: 3rem;
+    padding: 1.5rem 0 3rem;
   }
 
   :global(.dark) .tags-section {
     --ink: #d6ddd8;
-    --paper: #151b18;
+    --paper: #141a17;
     --paper-hover: #1b231f;
-    --accent: #7fa08c;
+    --accent: #7fb89c;
     --muted: #8a948e;
     --line: #4e5b53;
-    --grid: rgb(255 255 255 / 0.018);
+    --block-off: rgb(255 255 255 / 0.08);
+    --grid: rgb(255 255 255 / 0.025);
   }
 
-  /* Grid de fondo */
+  /* Cuadrícula de fondo */
   .tags-section::before {
     content: '';
     position: absolute;
@@ -91,45 +109,68 @@ const tags = getTagList(posts);
     background-size: 20px 20px;
   }
 
-  /* Heading */
+  /* Línea decorativa superior */
+  .tags-topline {
+    height: 3px;
+    margin-bottom: 1.25rem;
+    background: repeating-linear-gradient(
+      to right,
+      var(--accent) 0,
+      var(--accent) 18px,
+      transparent 18px,
+      transparent 22px
+    );
+    opacity: 0.7;
+  }
+
+  /* Cabecera */
   .tags-heading {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.7rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
     border-bottom: 2px solid var(--ink);
   }
 
   .tags-kicker {
     display: block;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.3rem;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     color: var(--muted);
   }
 
   .tags-heading h1 {
     margin: 0;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.1;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     color: var(--ink);
   }
 
+  .cursor {
+    color: var(--accent);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
   .tags-heading__status {
     flex-shrink: 0;
-    padding: 4px 7px;
+    padding: 4px 8px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     color: var(--accent);
     border: 1px solid var(--accent);
     background: rgb(99 119 107 / 0.08);
@@ -139,26 +180,25 @@ const tags = getTagList(posts);
   .tags-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .tags-item {
-    min-width: 0;
-  }
+  .tags-item { min-width: 0; }
 
   .tags-link {
+    position: relative;
     display: grid;
-    grid-template-columns: 2rem 1fr auto auto;
+    grid-template-columns: 1.5rem 1fr auto auto;
     align-items: center;
-    gap: 0.65rem;
-    min-height: 48px;
-    padding: 0.65rem 0.75rem;
+    gap: 0.6rem;
+    min-height: 50px;
+    padding: 0.65rem 0.8rem;
     background: var(--paper);
     border: 2px solid var(--ink);
-    box-shadow: 4px 4px 0 var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
     text-decoration: none;
     transition:
       transform 0.12s steps(2),
@@ -168,41 +208,65 @@ const tags = getTagList(posts);
 
   :global(.dark) .tags-link {
     border-color: var(--line);
-    box-shadow: 4px 4px 0 var(--line);
+    box-shadow: 3px 3px 0 var(--line);
   }
+
+  /* Esquinas de píxel en hover */
+  .tags-link::before,
+  .tags-link::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.12s steps(2);
+  }
+  .tags-link::before { top: -4px; left: -4px; }
+  .tags-link::after { bottom: -4px; right: -4px; }
 
   .tags-link:hover,
   .tags-link:focus-visible {
     transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 var(--ink);
+    box-shadow: 1px 1px 0 var(--ink);
     background: var(--paper-hover);
   }
 
   :global(.dark) .tags-link:hover,
   :global(.dark) .tags-link:focus-visible {
-    box-shadow: 2px 2px 0 var(--line);
+    box-shadow: 1px 1px 0 var(--line);
+  }
+
+  .tags-link:hover::before,
+  .tags-link:hover::after,
+  .tags-link:focus-visible::before,
+  .tags-link:focus-visible::after {
+    opacity: 1;
   }
 
   .tags-link:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
   }
 
   .tags-index {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--muted);
+    opacity: 0.8;
   }
 
   .tags-name {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
     min-width: 0;
     overflow: hidden;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    line-height: 1.3;
     letter-spacing: 0.03em;
     text-transform: uppercase;
     text-overflow: ellipsis;
@@ -210,24 +274,43 @@ const tags = getTagList(posts);
     color: var(--ink);
   }
 
+  .tags-marker {
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.1s steps(2),
+      transform 0.1s steps(2);
+  }
+
+  .tags-link:hover .tags-marker,
+  .tags-link:focus-visible .tags-marker {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Medidor de bloques */
+  .tags-meter {
+    display: flex;
+    gap: 2px;
+  }
+
+  .tags-meter i {
+    display: block;
+    width: 5px;
+    height: 10px;
+    background: var(--block-off);
+  }
+
+  .tags-meter i.on { background: var(--accent); }
+
   .tags-count {
+    min-width: 1.4rem;
+    text-align: right;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: var(--accent);
-  }
-
-  .tags-arrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--accent);
-    transition: transform 0.12s steps(2);
-  }
-
-  .tags-link:hover .tags-arrow,
-  .tags-link:focus-visible .tags-arrow {
-    transform: translateX(3px);
   }
 
   .tags-empty {
@@ -243,51 +326,37 @@ const tags = getTagList(posts);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 1rem;
+    margin-top: 1.75rem;
     padding-top: 0.6rem;
     border-top: 1px dashed var(--line);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.66rem;
+    font-size: 0.6rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     color: var(--muted);
   }
 
   /* Tablet */
   @media (max-width: 900px) {
-    .tags-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .tags-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   /* Mobile */
   @media (max-width: 640px) {
-    .tags-section {
-      width: min(calc(100% - 1rem), 64rem);
-    }
-    .tags-grid {
-      grid-template-columns: 1fr;
-      gap: 0.65rem;
-    }
-    .tags-heading {
-      align-items: center;
-    }
-    .tags-heading h1 {
-      font-size: 1.1rem;
-    }
-    .tags-link {
-      min-height: 44px;
-    }
+    .tags-section { width: min(calc(100% - 1.5rem), 64rem); }
+    .tags-grid { grid-template-columns: 1fr; gap: 0.85rem; }
+    .tags-heading { align-items: center; }
+    .tags-heading h1 { font-size: 1.25rem; }
+    .tags-link { min-height: 46px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .tags-link,
-    .tags-arrow {
-      transition: none;
-    }
+    .tags-link::before,
+    .tags-link::after,
+    .tags-marker { transition: none; }
     .tags-link:hover,
-    .tags-link:focus-visible {
-      transform: none;
-    }
+    .tags-link:focus-visible { transform: none; }
+    .cursor { animation: none; }
   }
 </style>

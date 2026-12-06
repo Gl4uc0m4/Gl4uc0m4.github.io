@@ -22,26 +22,39 @@
   --px-orange: 255 184 77;      /* #ffb84d */
   --px-yellow: 255 211 102;     /* #ffd366 */
 
-  --px-red: 255 92 92;           /* #ff5c5c */
-  --px-green: 126 231 135;       /* #7ee787 */
-  --px-purple: 177 140 255;      /* #b18cff */
+  --px-red: 255 92 92;          /* #ff5c5c */
+  --px-green: 126 231 135;      /* #7ee787 */
+  --px-purple: 177 140 255;     /* #b18cff */
 
-  /* Panels */
-  --px-panel: 17 24 32;          /* #111820 */
-  --px-panel-raised: 24 35 43;   /* #18232b */
-  --px-border: 38 54 64;         /* #263640 */
+  /* Panels oscuros, usados por componentes pixel */
+  --px-panel: 17 24 32;         /* #111820 */
+  --px-panel-raised: 24 35 43;  /* #18232b */
+  --px-border: 38 54 64;        /* #263640 */
 
   /* -------------------------------------------------------------
      LIGHT MODE
   ------------------------------------------------------------- */
 
-  --color-bg: 244 241 234;       /* #f4f1ea */
+  --color-bg: 238 233 220;           /* #eee9dc */
+  --color-surface: 244 240 230;      /* #f4f0e6 */
+  --color-surface-2: 227 221 206;    /* #e3ddce */
 
-  --color-text-heading: 39 39 42;
-  --color-text-body: 63 63 70;
-  --color-text-bold: 39 39 42;
+  --color-text-heading: 24 32 39;    /* #182027 */
+  --color-text-body: 56 67 74;       /* #38434a */
+  --color-text-muted: 76 88 96;      /* #4c5860 */
+  --color-text-bold: 24 32 39;
 
-  --color-text-link: var(--px-cyan);
+  --color-border-strong: 48 57 54;   /* #303936 */
+  --color-border-soft: 48 57 54;
+
+  --color-accent: 7 94 84;           /* #075e54 */
+  --color-text-link: 7 94 84;        /* #075e54 */
+  --color-link-hover: 4 68 61;       /* #04443d */
+
+  --color-warm-accent: 138 61 0;     /* #8a3d00 */
+  --color-success: 23 105 43;        /* #17692b */
+  --color-warning: 122 82 0;         /* #7a5200 */
+  --color-error: 168 38 29;          /* #a8261d */
 
   --color-code-bg: 244 244 245;
   --color-code-text: 39 39 42;
@@ -52,13 +65,26 @@
 --------------------------------------------------------------- */
 
 .dark {
-  --color-bg: 10 14 18;           /* #0a0e12 */
+  --color-bg: 8 11 16;               /* #080b10 */
+  --color-surface: 15 21 26;         /* #0f151a */
+  --color-surface-2: 21 27 33;       /* #151b21 */
 
-  --color-text-heading: 232 240 242;
-  --color-text-body: 199 210 217;
-  --color-text-bold: 232 240 242;
+  --color-text-heading: 232 237 240; /* #e8edf0 */
+  --color-text-body: 199 210 217;    /* #c7d2d9 */
+  --color-text-muted: 163 174 181;   /* #a3aeb5 */
+  --color-text-bold: 232 237 240;
 
-  --color-text-link: var(--px-cyan);
+  --color-border-strong: 107 125 135; /* #6b7d87 */
+  --color-border-soft: 44 58 67;      /* #2c3a43 */
+
+  --color-accent: 53 224 193;        /* #35e0c1 */
+  --color-text-link: 53 224 193;     /* #35e0c1 */
+  --color-link-hover: 127 240 220;   /* #7ff0dc */
+
+  --color-warm-accent: 255 184 77;   /* #ffb84d */
+  --color-success: 126 231 135;      /* #7ee787 */
+  --color-warning: 255 211 102;      /* #ffd366 */
+  --color-error: 255 123 123;        /* #ff7b7b */
 
   --color-code-bg: 17 24 32;
   --color-code-text: 216 226 230;
@@ -69,6 +95,20 @@
 --------------------------------------------------------------- */
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
+  .dark html,
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-text-body));
+  }
+
   /* -------------------------------------------------------------
      PROSE HEADINGS
 
@@ -102,6 +142,23 @@
   }
 
   /* -------------------------------------------------------------
+     LINKS
+  ------------------------------------------------------------- */
+
+  .prose a,
+  .prose a:visited {
+    color: rgb(var(--color-text-link));
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .prose a:hover,
+  .prose a:focus-visible {
+    color: rgb(var(--color-link-hover));
+  }
+
+  /* -------------------------------------------------------------
      KEYBOARD
   ------------------------------------------------------------- */
 
@@ -111,14 +168,27 @@
 
   /* -------------------------------------------------------------
      HIGHLIGHT
-
-     En vez de amarillo sólido, usamos un warning suave.
   ------------------------------------------------------------- */
 
   mark {
-    background-color: rgb(var(--px-yellow) / 0.22);
-    color: rgb(var(--px-yellow));
+    background-color: rgb(var(--px-yellow) / 0.35);
+    color: #182027;
     padding: 0 3px;
+  }
+
+  .dark mark {
+    background-color: rgb(var(--px-yellow) / 0.18);
+    color: #ffd366;
+    padding: 0 3px;
+  }
+
+  /* -------------------------------------------------------------
+     FOCUS VISIBLE
+  ------------------------------------------------------------- */
+
+  :focus-visible {
+    outline: 3px solid rgb(var(--color-accent));
+    outline-offset: 2px;
   }
 }
 
@@ -217,23 +287,28 @@
 .pixel-badge {
   font-family: 'Press Start 2P', monospace;
 
-  font-size: 0.55rem;
-  line-height: 1;
+  font-size: 0.625rem; /* 10px */
+  line-height: 1.4;
 
   letter-spacing: 0.5px;
   text-transform: uppercase;
 
   padding: 8px 12px;
 
-  background: rgb(var(--px-panel-raised));
-  border: 2px solid rgb(var(--px-border));
+  background: rgb(var(--color-surface-2));
+  border: 2px solid rgb(var(--color-border-strong));
 
-  color: rgb(var(--color-text-body));
+  color: rgb(var(--color-text-heading));
 
   text-decoration: none;
 
   display: inline-flex;
   align-items: center;
+
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 
   position: relative;
   z-index: 20;
@@ -251,11 +326,12 @@
    Cyan = technical interaction
 --------------------------------------------------------------- */
 
-.pixel-badge:hover {
-  background: rgb(var(--px-cyan));
-  border-color: rgb(var(--px-cyan));
+.pixel-badge:hover,
+.pixel-badge:focus-visible {
+  background: rgb(var(--color-accent));
+  border-color: rgb(var(--color-accent));
 
-  color: #0a0e12;
+  color: #080b10;
 
   transform: translate(-2px, -2px);
 }
@@ -268,15 +344,16 @@
 
 .pixel-badge--accent {
   background: rgb(var(--px-orange));
-  color: #0a0e12;
+  color: #080b10;
   border-color: rgb(var(--px-orange));
 }
 
-.pixel-badge--accent:hover {
+.pixel-badge--accent:hover,
+.pixel-badge--accent:focus-visible {
   background: rgb(var(--px-yellow));
   border-color: rgb(var(--px-yellow));
 
-  color: #0a0e12;
+  color: #080b10;
 }
 
 /* ---------------------------------------------------------------
@@ -288,14 +365,15 @@
 .pixel-badge--danger {
   background: rgb(var(--px-red));
   border-color: rgb(var(--px-red));
-  color: #0a0e12;
+  color: #080b10;
 }
 
-.pixel-badge--danger:hover {
+.pixel-badge--danger:hover,
+.pixel-badge--danger:focus-visible {
   background: rgb(var(--px-red));
   border-color: rgb(var(--px-red));
 
-  color: #0a0e12;
+  color: #080b10;
 
   transform: translate(-2px, -2px);
 }
@@ -303,14 +381,15 @@
 .pixel-badge--success {
   background: rgb(var(--px-green));
   border-color: rgb(var(--px-green));
-  color: #0a0e12;
+  color: #080b10;
 }
 
-.pixel-badge--success:hover {
+.pixel-badge--success:hover,
+.pixel-badge--success:focus-visible {
   background: rgb(var(--px-green));
   border-color: rgb(var(--px-green));
 
-  color: #0a0e12;
+  color: #080b10;
 
   transform: translate(-2px, -2px);
 }
@@ -318,14 +397,15 @@
 .pixel-badge--purple {
   background: rgb(var(--px-purple));
   border-color: rgb(var(--px-purple));
-  color: #0a0e12;
+  color: #080b10;
 }
 
-.pixel-badge--purple:hover {
+.pixel-badge--purple:hover,
+.pixel-badge--purple:focus-visible {
   background: rgb(var(--px-purple));
   border-color: rgb(var(--px-purple));
 
-  color: #0a0e12;
+  color: #080b10;
 
   transform: translate(-2px, -2px);
 }
@@ -398,4 +478,3 @@ input#nav-toggle:checked ~ #nav-menu {
 .dark #themeToggle:hover .moon {
   @apply stroke-zinc-200;
 }
-
